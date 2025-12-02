@@ -360,17 +360,29 @@ export default function ProblemDetail() {
       // Evaluate against rubric if this is an assigned problem with rubric
       let rubricResults = null;
       let totalMarks = null;
+      console.log('Checking rubric evaluation conditions:', {
+        isAssignedProblem,
+        hasAssignment: !!assignment,
+        hasRubric: assignment?.rubric && assignment.rubric.length > 0,
+        rubric: assignment?.rubric
+      });
+      
       if (isAssignedProblem && assignment?.rubric && assignment.rubric.length > 0) {
         try {
+          console.log('Evaluating code against rubric...');
           const evaluation = await codeMasterApi.evaluateCodeRubric(code, assignment.rubric);
-          rubricResults = evaluation.results;
+          console.log('Rubric evaluation result:', evaluation);
+          rubricResults = evaluation.criteria || evaluation.results || [];
           totalMarks = evaluation.total_marks;
+          console.log('Parsed rubric results:', { rubricResults, totalMarks });
           // Set state for display
           setRubricResults(rubricResults);
           setTotalMarks(totalMarks);
         } catch (error) {
           console.error('Error evaluating rubric:', error);
         }
+      } else {
+        console.log('Skipping rubric evaluation - conditions not met');
       }
 
       // Save submission
@@ -699,6 +711,17 @@ export default function ProblemDetail() {
                     </p>
                   ) : (
                     <>
+                      {/* Debug Info - Remove after testing */}
+                      {process.env.NODE_ENV === 'development' && (
+                        <div className="p-2 bg-muted rounded text-xs">
+                          <div>isAssignedProblem: {String(isAssignedProblem)}</div>
+                          <div>hasAssignment: {String(!!assignment)}</div>
+                          <div>hasRubric: {String(assignment?.rubric && assignment.rubric.length > 0)}</div>
+                          <div>rubricResults.length: {rubricResults.length}</div>
+                          <div>totalMarks: {String(totalMarks)}</div>
+                        </div>
+                      )}
+
                       {/* Rubric Results - Show FIRST for prominence */}
                       {rubricResults.length > 0 && totalMarks !== null && (
                         <Card className="border-2 border-primary">
