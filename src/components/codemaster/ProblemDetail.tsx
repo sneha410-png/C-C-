@@ -703,49 +703,41 @@ export default function ProblemDetail() {
                       {rubricResults.length > 0 && totalMarks !== null && (
                         <Card className="border-2 border-primary">
                           <CardHeader>
-                            <CardTitle className="flex items-center justify-between">
-                              <span className="flex items-center gap-2">
-                                <Badge className="bg-primary text-primary-foreground">
-                                  Step-by-Step Marks
-                                </Badge>
-                              </span>
-                              <span className="text-2xl font-bold text-primary">
-                                {totalMarks}/{assignment?.max_marks || 100}
-                              </span>
+                            <CardTitle className="text-xl font-bold">
+                              Steps:
                             </CardTitle>
                             <CardDescription>
-                              Marks awarded based on code criteria (independent of test case results)
+                              Step-by-step evaluation of your code
                             </CardDescription>
                           </CardHeader>
-                          <CardContent className="space-y-2">
+                          <CardContent className="space-y-3">
                             {rubricResults.map((result: any, idx: number) => (
                               <div
                                 key={idx}
-                                className={`p-3 rounded-lg border-2 ${
-                                  result.met
-                                    ? 'bg-green-50 border-green-300 dark:bg-green-950 dark:border-green-700'
-                                    : 'bg-gray-50 border-gray-300 dark:bg-gray-950 dark:border-gray-700'
-                                }`}
+                                className="space-y-1"
                               >
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    {result.met ? (
-                                      <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
-                                    ) : (
-                                      <XCircle className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-                                    )}
-                                    <span className={`font-medium ${
-                                      result.met ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'
-                                    }`}>
-                                      {result.criterion}
-                                    </span>
-                                  </div>
-                                  <Badge variant={result.met ? 'default' : 'secondary'}>
-                                    {result.marks}/{result.max_marks} marks
-                                  </Badge>
+                                <div className={`text-base font-medium ${
+                                  result.met ? 'text-foreground' : 'text-muted-foreground'
+                                }`}>
+                                  <span className="font-bold">Step {idx + 1}:</span>{' '}
+                                  {result.criterion}{' '}
+                                  <span className="text-sm">
+                                    ({result.type === 'keyword' ? 'code-contains' : result.type || 'code-contains'})
+                                  </span>
+                                  {' – '}
+                                  <span className={`font-bold ${
+                                    result.met ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                                  }`}>
+                                    Marks: {result.marks}
+                                  </span>
                                 </div>
                               </div>
                             ))}
+                            <div className="pt-3 mt-3 border-t">
+                              <div className="text-lg font-bold text-primary">
+                                Total Marks: {totalMarks}/{assignment?.max_marks || 100}
+                              </div>
+                            </div>
                           </CardContent>
                         </Card>
                       )}

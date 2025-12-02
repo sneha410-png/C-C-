@@ -296,7 +296,7 @@ export interface RubricCriterion {
   criterion: string;
   keywords: string[];
   marks: number;
-  type: 'keyword';
+  type: 'keyword' | 'regex';
 }
 
 export interface RubricResult {
@@ -304,6 +304,7 @@ export interface RubricResult {
   met: boolean;
   marks: number;
   max_marks: number;
+  type?: 'keyword' | 'regex';
 }
 
 export interface ProblemAssignment {

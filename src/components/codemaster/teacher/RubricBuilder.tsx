@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Trash2, Award } from 'lucide-react';
 import type { RubricCriterion } from '@/types/types';
 
@@ -16,6 +17,7 @@ export default function RubricBuilder({ rubric, onChange }: RubricBuilderProps) 
   const [newCriterion, setNewCriterion] = useState('');
   const [newKeywords, setNewKeywords] = useState('');
   const [newMarks, setNewMarks] = useState('');
+  const [evaluationType, setEvaluationType] = useState('keyword');
 
   const addCriterion = () => {
     if (!newCriterion.trim() || !newKeywords.trim() || !newMarks) return;
@@ -27,13 +29,14 @@ export default function RubricBuilder({ rubric, onChange }: RubricBuilderProps) 
       criterion: newCriterion.trim(),
       keywords,
       marks: parseInt(newMarks),
-      type: 'keyword'
+      type: evaluationType as 'keyword' | 'regex'
     };
 
     onChange([...rubric, criterion]);
     setNewCriterion('');
     setNewKeywords('');
     setNewMarks('');
+    setEvaluationType('keyword');
   };
 
   const removeCriterion = (index: number) => {
@@ -71,6 +74,9 @@ export default function RubricBuilder({ rubric, onChange }: RubricBuilderProps) 
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{criterion.criterion}</span>
+                          <Badge variant="outline" className="text-xs">
+                            {criterion.type === 'keyword' ? 'code-contains' : criterion.type === 'regex' ? 'code-regex' : 'code-contains'}
+                          </Badge>
                           <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
                             {criterion.marks} marks
                           </Badge>
@@ -126,6 +132,23 @@ export default function RubricBuilder({ rubric, onChange }: RubricBuilderProps) 
               />
               <p className="text-xs text-muted-foreground mt-1">
                 Code will be checked for these keywords (case-insensitive)
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="evaluation-type" className="text-sm">
+                Evaluation Type
+              </Label>
+              <Select value={evaluationType} onValueChange={setEvaluationType}>
+                <SelectTrigger id="evaluation-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="keyword">Code Contains (keyword matching)</SelectItem>
+                  <SelectItem value="regex">Code Regex (pattern matching)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Choose how the code will be evaluated
               </p>
             </div>
             <div>
